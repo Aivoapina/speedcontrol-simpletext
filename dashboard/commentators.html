@@ -4,12 +4,60 @@
     <meta charset="UTF-8" />
     <link rel="stylesheet" href="css/common.css" />
     <style>
-      .container {
+      .container,
+      .radioContainer {
         display: flex;
+        justify-content: space-evenly;
+      }
+
+      .radioContainer {
+        margin-bottom: 20px;
       }
 
       .container select {
         flex-grow: 1;
+      }
+
+      .player-position-options {
+        display: flex;
+        gap: 8px;
+      }
+
+      .player-position-options label {
+        flex: 1;
+        min-width: 0;
+        cursor: pointer;
+        text-align: center;
+      }
+
+      .player-position-options input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .player-position-options span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 30px;
+        padding: 10px;
+        border: 1px solid #555;
+        border-radius: 6px;
+        background: #3f495c;
+        color: #ccc;
+      }
+
+      /* Hover effect */
+      .player-position-options label:hover span {
+        background: #606f8c;
+      }
+
+      /* Selected option */
+      .player-position-options input:checked + span {
+        background: #3c67c2;
+        border-color: #3b82f6;
+        color: white;
       }
     </style>
   </head>
@@ -22,16 +70,40 @@
       </div>
       <button id="setCommentators">Aseta Selostaja</button>
       <br />
+      <div class="container player-position-options">
+        <label>
+          <input
+            type="radio"
+            name="playerPosition"
+            value="playerPositionLeft"
+          />
+          <span>Pelaaja<br />vasemmalla</span>
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="playerPosition"
+            value="playerPositionCenter"
+          />
+          <span>Pelaaja<br />keskellä</span>
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="playerPosition"
+            value="playerPositionRight"
+          />
+          <span>Pelaaja<br />oikealla</span>
+        </label>
+      </div>
+      <br />
       <div class="container">
         <select id="producer"></select>
       </div>
       <button id="setProducer">Aseta tuottaja</button>
       <br />
-      <div>
-        <label for="newCommentator">Lisää kommentoija:</label>
-        <input id="newCommentator" type="text" />
-      </div>
-      <button id="addCommentator">Lisää</button>
     </div>
 
     <script>
@@ -42,6 +114,7 @@
         "allCommentators",
         speedcontrolBundle,
       );
+      const playerPosition = nodecg.Replicant("playerPosition");
       const commentators = nodecg.Replicant("commentators", speedcontrolBundle);
       const producerReplicant = nodecg.Replicant(
         "producer",
@@ -49,7 +122,6 @@
       );
 
       const setCommentatorsButton = document.getElementById("setCommentators");
-      const addCommentatorButton = document.getElementById("addCommentator");
       const setProducerButton = document.getElementById("setProducer");
 
       NodeCG.waitForReplicants(
@@ -107,6 +179,28 @@
         });
       });
 
+      const playerPositionRadios = document.querySelectorAll(
+        'input[name="playerPosition"]',
+      );
+
+      playerPositionRadios.forEach((radio) => {
+        radio.addEventListener("change", () => {
+          if (radio.checked) {
+            playerPosition.value = radio.value;
+          }
+        });
+      });
+
+      playerPosition.on("change", (newVal) => {
+        playerPositionRadios.forEach((radio) => {
+          radio.checked = radio.value === newVal;
+        });
+      });
+
+      playerPosition.on("change", (newVal) => {
+        console.log("Player position updated:", newVal);
+      });
+
       setCommentatorsButton.onclick = () => {
         const left = document.getElementById("commentator-left");
         const right = document.getElementById("commentator-right");
@@ -124,14 +218,6 @@
         const producer = document.getElementById("producer");
         const producerValue = producer.options[producer.selectedIndex].value;
         producerReplicant.value = producerValue;
-      };
-
-      addCommentatorButton.onclick = () => {
-        const newCommentator = document.getElementById("newCommentator");
-
-        if (!allCommentators.value.includes(newCommentator.value)) {
-          allCommentators.value.push(newCommentator.value);
-        }
       };
     </script>
   </body>

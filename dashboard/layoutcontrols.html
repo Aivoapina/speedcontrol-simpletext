@@ -8,15 +8,18 @@
         width: 100%;
         margin-bottom: 16px;
       }
+
       .color-grid {
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 10px;
         align-items: center;
       }
+
       .color-grid label {
         font-weight: bold;
       }
+
       input[type="color"] {
         width: 60px;
         height: 32px;
@@ -25,12 +28,18 @@
         background: none;
         cursor: pointer;
       }
+
       .save-button {
         margin-top: 20px;
         width: 100%;
       }
+
+      #clearCommentators {
+        background: rgb(134, 16, 16);
+      }
     </style>
   </head>
+
   <body>
     <h1>Väriteema</h1>
     <select id="themeSelect">
@@ -46,6 +55,16 @@
       <label for="topGradient">Top Gradient</label>
       <input type="color" id="topGradient" />
       <button id="resetButton">Reset to defaults</button>
+    </div>
+
+    <h1>Nimilista</h1>
+    <div>
+      <label for="newCommentator">Lisää nimi listaan:</label>
+      <input id="newCommentator" type="text" />
+    </div>
+    <button id="addCommentator">Lisää</button>
+    <div>
+      <button id="clearCommentators">Tyhjennä nimilista</button>
     </div>
     <script>
       const eventColorsRep = nodecg.Replicant("eventColors", {
@@ -138,6 +157,42 @@
 
         eventColorsRep.value.selected = select.value;
       });
+
+      const speedcontrolBundle = "nodecg-speedcontrol";
+
+      const allCommentators = nodecg.Replicant(
+        "allCommentators",
+        speedcontrolBundle,
+      );
+
+      // Commentator list manipulation
+
+      const addCommentatorButton = document.getElementById("addCommentator");
+      const clearCommentatorsButton =
+        document.getElementById("clearCommentators");
+
+      NodeCG.waitForReplicants(allCommentators).then(() => {
+        addCommentatorButton.onclick = () => {
+          const newCommentator = document.getElementById("newCommentator");
+          const name = newCommentator.value.trim();
+
+          if (!name || allCommentators.value.includes(name)) return;
+
+          allCommentators.value = [...allCommentators.value, name];
+
+          newCommentator.value = "";
+        };
+      });
+
+      clearCommentatorsButton.onclick = () => {
+        if (
+          confirm(
+            "Oletko ihan täysin varma että haluat tyhjentää koko nimilistan? Jos tapahtuma on käynnissä, peruuta tämä toiminto.",
+          )
+        ) {
+          allCommentators.value = [];
+        }
+      };
     </script>
   </body>
 </html>
